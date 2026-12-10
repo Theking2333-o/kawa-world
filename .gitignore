@@ -1,0 +1,13 @@
+# secrets and personal settings
+.dev.vars
+.env
+*.nosync/
+private.nosync/
+wrangler.jsonc
+
+# build and tool output
+.wrangler/
+node_modules/
+.impeccable/
+.DS_Store
+__pycache__/

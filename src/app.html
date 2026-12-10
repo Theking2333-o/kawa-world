@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="referrer" content="no-referrer">
+<title>Kawa World</title>
+<meta name="theme-color" content="#1B2F6B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kawa World">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="{{BASE}}/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<style nonce="{{NONCE}}">
+:root {
+  color-scheme: light dark;
+  --paper: oklch(0.975 0.008 245);
+  --paper-2: oklch(0.948 0.014 248);
+  --card: oklch(0.995 0.003 245);
+  --mine: oklch(0.925 0.032 258);
+  --ink: oklch(0.255 0.045 264);
+  --ink-2: oklch(0.45 0.05 262);
+  --rule: oklch(0.88 0.02 255);
+  --postal: oklch(0.33 0.11 264);
+  --on-postal: oklch(0.97 0.01 245);
+  --on-postal-2: oklch(0.84 0.04 250);
+  --air-red: oklch(0.53 0.2 25);
+  --air-red-press: oklch(0.47 0.19 25);
+  --air-blue: oklch(0.42 0.15 264);
+  --alert-bg: oklch(0.955 0.03 25);
+  --alert-rule: oklch(0.8 0.09 25);
+  --alert-ink: oklch(0.38 0.13 25);
+  --focus: oklch(0.55 0.17 262);
+  --unread: oklch(0.55 0.15 262);
+  --shadow-card:
+    0 0 0 1px oklch(0.3 0.06 264 / 0.07),
+    0 1px 2px -1px oklch(0.3 0.06 264 / 0.08),
+    0 2px 6px 0 oklch(0.3 0.06 264 / 0.05);
+  --shadow-float:
+    0 0 0 1px oklch(0.3 0.06 264 / 0.08),
+    0 6px 16px -4px oklch(0.3 0.06 264 / 0.18),
+    0 2px 4px -1px oklch(0.3 0.06 264 / 0.08);
+  --radius: 14px;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Geeza Pro", "Noto Sans Arabic", "Noto Sans", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: oklch(0.19 0.035 264);
+    --paper-2: oklch(0.225 0.04 264);
+    --card: oklch(0.245 0.042 264);
+    --mine: oklch(0.32 0.075 262);
+    --ink: oklch(0.95 0.01 245);
+    --ink-2: oklch(0.77 0.035 252);
+    --rule: oklch(0.33 0.045 264);
+    --postal: oklch(0.255 0.07 264);
+    --on-postal: oklch(0.96 0.01 245);
+    --on-postal-2: oklch(0.8 0.04 252);
+    --air-red: oklch(0.56 0.2 25);
+    --air-red-press: oklch(0.5 0.19 25);
+    --air-blue: oklch(0.55 0.15 264);
+    --alert-bg: oklch(0.27 0.06 25);
+    --alert-rule: oklch(0.45 0.12 25);
+    --alert-ink: oklch(0.9 0.05 25);
+    --focus: oklch(0.72 0.13 258);
+    --unread: oklch(0.72 0.13 258);
+    --shadow-card: 0 0 0 1px oklch(1 0 0 / 0.07);
+    --shadow-float: 0 0 0 1px oklch(1 0 0 / 0.1), 0 8px 24px -6px oklch(0 0 0 / 0.5);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  caret-color: var(--air-blue);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+::selection { background: oklch(0.55 0.15 262 / 0.28); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+button { font: inherit; color: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+svg.icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Shell: postal header with the airmail band ---------- */
+.top {
+  background: var(--postal);
+  color: var(--on-postal);
+  padding-top: env(safe-area-inset-top);
+  position: relative;
+  z-index: 3;
+}
+.top-row {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+}
+.mark { width: 34px; height: 34px; border-radius: 9px; flex: none; display: block; }
+.who { flex: 1; min-width: 0; }
+.who h1 { font-size: 17px; font-weight: 650; margin: 0; letter-spacing: -0.01em; line-height: 1.2; }
+.who p { margin: 1px 0 0; font-size: 13px; color: var(--on-postal-2); display: flex; align-items: center; gap: 6px; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: oklch(0.78 0.14 150); flex: none; transition: background-color 150ms ease-out; }
+.status-dot[data-state="offline"] { background: oklch(0.75 0.15 70); }
+.icon-btn {
+  width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent;
+  display: grid; place-items: center; cursor: pointer; color: var(--on-postal);
+  transition-property: background-color, scale; transition-duration: 150ms; transition-timing-function: ease-out;
+}
+@media (hover: hover) { .icon-btn:hover { background: oklch(1 0 0 / 0.1); } }
+.icon-btn:not(:disabled):active { scale: 0.96; }
+.band {
+  height: 6px;
+  background: repeating-linear-gradient(-45deg,
+    var(--air-red) 0 9px, var(--paper) 9px 13px, var(--air-blue) 13px 22px, var(--paper) 22px 26px);
+}
+
+/* ---------- Alerts ---------- */
+.alerts { max-width: 760px; width: 100%; min-width: 0; margin: 0 auto; padding: 0 16px; display: grid; gap: 8px; max-height: 40dvh; overflow-y: auto; overscroll-behavior: contain; }
+.alerts:not(:empty) { padding-top: 12px; }
+.alert {
+  background: var(--alert-bg); color: var(--alert-ink);
+  border: 1px solid var(--alert-rule); border-radius: 12px;
+  padding: 12px 12px 10px 14px; font-size: 14px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px;
+  overflow-wrap: anywhere;
+}
+.alert svg.icon { width: 20px; height: 20px; margin-top: 1px; }
+.alert strong { font-weight: 650; }
+.alert .alert-title { color: var(--ink); grid-column: 2; }
+.alert details { grid-column: 2; color: var(--ink-2); }
+.alert summary { cursor: pointer; font-weight: 600; color: var(--alert-ink); width: fit-content; padding: 4px 0; list-style-position: inside; }
+.alert .alert-text { white-space: pre-line; margin: 2px 0 0; }
+.alert .alert-actions { grid-column: 2; display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+.text-btn {
+  border: 0; background: transparent; padding: 8px 10px; margin: -4px -6px; border-radius: 8px;
+  font-size: 14px; font-weight: 600; cursor: pointer; color: var(--air-blue);
+  transition-property: background-color, scale; transition-duration: 150ms; transition-timing-function: ease-out;
+}
+@media (hover: hover) { .text-btn:hover { background: oklch(0.55 0.15 262 / 0.1); } }
+.text-btn:not(:disabled):active { scale: 0.96; }
+.text-btn.danger { color: var(--air-red); }
+@media (hover: hover) { .text-btn.danger:hover { background: oklch(0.55 0.2 25 / 0.1); } }
+
+/* ---------- Letters ---------- */
+.scroll {
+  flex: 1; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
+  position: relative;
+}
+.thread {
+  max-width: 760px; margin: 0 auto;
+  padding: 8px max(16px, env(safe-area-inset-right)) 20px max(16px, env(safe-area-inset-left));
+  display: flex; flex-direction: column;
+}
+.earlier { align-self: center; margin: 12px 0 4px; }
+.day {
+  position: sticky; top: 0; z-index: 2;
+  align-self: center; margin: 14px 0 6px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink-2);
+  background: var(--paper); padding: 4px 12px; border-radius: 999px;
+  box-shadow: var(--shadow-card); border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+}
+.letter {
+  max-width: min(82%, 560px);
+  margin-top: 6px;
+  align-self: flex-start;
+  display: flex; flex-direction: column; align-items: flex-start;
+}
+.letter.mine { align-self: flex-end; align-items: flex-end; }
+.letter.follow { margin-top: 2px; }
+.from { font-size: 12px; font-weight: 600; color: var(--ink-2); margin: 8px 4px 3px; }
+.paper {
+  position: relative;
+  background: var(--card);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius);
+  padding: 9px 13px 7px;
+  overflow-wrap: anywhere;
+  cursor: default;
+  transition-property: box-shadow; transition-duration: 600ms; transition-timing-function: ease-out;
+}
+.mine .paper { background: var(--mine); }
+.letter.unread .paper { box-shadow: 0 0 0 2px var(--unread), var(--shadow-card); }
+.paper .body { white-space: pre-wrap; unicode-bidi: plaintext; }
+.paper .body p { margin: 0; }
+.paper .body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; background: oklch(0.55 0.1 262 / 0.1); padding: 1px 5px; border-radius: 5px; }
+.paper .body pre { white-space: pre-wrap; margin: 6px 0; background: oklch(0.55 0.1 262 / 0.08); padding: 8px 10px; border-radius: 8px; }
+.paper .body pre code { background: none; padding: 0; }
+.paper .body a { color: var(--air-blue); text-underline-offset: 2px; }
+.paper .body strong { font-weight: 650; }
+
+/* the postmark: ring + cancel waves + time; its line carries send state */
+.meta {
+  display: flex; align-items: center; gap: 6px; justify-content: flex-end;
+  margin-top: 4px; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums;
+}
+.postmark { width: 30px; height: 16px; flex: none; color: var(--ink-2); }
+.postmark circle, .postmark path { fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; }
+.letter.sending .postmark circle { stroke-dasharray: 2.2 2.2; }
+.letter.sending .postmark path { opacity: 0.35; }
+.letter.failed .postmark { color: var(--air-red); }
+.letter.failed .meta time { text-decoration: line-through; }
+.stamp {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--air-blue); border: 1px dashed currentColor; border-radius: 4px; padding: 0 5px; line-height: 16px;
+}
+.letter-actions { display: flex; gap: 6px; margin: 4px 4px 0; }
+.retry { color: var(--air-red); }
+
+.empty {
+  margin: auto; text-align: center; padding: 48px 24px; color: var(--ink-2); max-width: 320px;
+}
+.empty svg { width: 56px; height: 56px; color: var(--air-blue); stroke-width: 1.25; margin-bottom: 12px; }
+.empty h2 { color: var(--ink); font-size: 17px; font-weight: 650; margin: 0 0 4px; }
+.empty p { margin: 0; font-size: 15px; }
+
+.skeleton { display: grid; gap: 10px; padding-top: 24px; }
+.skeleton div { height: 52px; border-radius: var(--radius); background: var(--paper-2); width: 62%; }
+.skeleton div:nth-child(even) { justify-self: end; width: 48%; }
+
+.jump {
+  position: absolute; inset-inline-end: 16px; bottom: 12px; z-index: 2;
+  border: 1px solid transparent; border-radius: 999px; padding: 8px 14px;
+  background: var(--card); color: var(--ink); box-shadow: var(--shadow-float);
+  font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  transition-property: opacity, translate, scale; transition-duration: 200ms; transition-timing-function: var(--ease-out);
+}
+.jump[hidden] { display: flex; opacity: 0; translate: 0 8px; pointer-events: none; }
+.jump:not(:disabled):active { scale: 0.96; }
+.jump svg.icon { width: 18px; height: 18px; }
+
+/* ---------- Composer ---------- */
+.compose {
+  background: var(--paper-2);
+  border-top: 1px solid var(--rule);
+  padding: 10px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.compose form { max-width: 760px; margin: 0 auto; display: flex; align-items: flex-end; gap: 8px; }
+.compose textarea {
+  flex: 1; resize: none; min-height: 44px; max-height: 168px;
+  font: inherit; font-size: 16px; line-height: 1.4; color: var(--ink);
+  background: var(--card); border: 1px solid var(--rule); border-radius: 22px;
+  padding: 10px 16px; outline: none; unicode-bidi: plaintext;
+  transition-property: border-color, box-shadow; transition-duration: 150ms; transition-timing-function: ease-out;
+}
+.compose textarea::placeholder { color: var(--ink-2); opacity: 1; }
+.compose textarea:focus-visible { border-color: var(--focus); box-shadow: 0 0 0 3px oklch(0.55 0.15 262 / 0.2); }
+.send {
+  width: 44px; height: 44px; border-radius: 50%; border: 0; flex: none; cursor: pointer;
+  background: var(--air-red); color: oklch(0.99 0 0); display: grid; place-items: center;
+  transition-property: background-color, scale, opacity; transition-duration: 150ms; transition-timing-function: ease-out;
+}
+@media (hover: hover) { .send:not(:disabled):hover { background: var(--air-red-press); } }
+.send:not(:disabled):active { scale: 0.96; }
+.send:disabled { opacity: 0.4; cursor: default; }
+.send svg.icon { width: 20px; height: 20px; stroke-width: 2; translate: -1px 1px; }
+
+/* ---------- Sheets (menu, panic) ---------- */
+dialog.sheet {
+  border: 1px solid transparent; padding: 0; margin: auto auto 0; width: min(100%, 520px);
+  max-height: min(88dvh, 640px); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--card); color: var(--ink);
+  border-radius: 20px 20px 0 0; box-shadow: var(--shadow-float);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (min-width: 640px) { dialog.sheet { margin: auto; border-radius: 20px; } }
+dialog.sheet::backdrop { background: oklch(0.15 0.04 264 / 0.45); }
+.sheet-body { padding: 8px 20px 20px; }
+.grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--rule); margin: 8px auto 4px; }
+@media (min-width: 640px) { .grabber { display: none; } }
+.sheet h2 { font-size: 19px; font-weight: 650; margin: 12px 0 6px; letter-spacing: -0.01em; }
+.sheet p { margin: 0 0 12px; color: var(--ink-2); font-size: 15px; }
+.sheet ul { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 10px; }
+.sheet li { display: grid; grid-template-columns: auto 1fr; gap: 10px; font-size: 15px; align-items: start; }
+.sheet li svg.icon { color: var(--air-blue); width: 20px; height: 20px; margin-top: 1px; }
+.sheet li span { color: var(--ink); }
+.sheet hr { border: 0; border-top: 1px solid var(--rule); margin: 16px 0; }
+.btn {
+  width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid transparent; cursor: pointer;
+  font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition-property: background-color, scale, opacity; transition-duration: 150ms; transition-timing-function: ease-out;
+}
+.btn:not(:disabled):active { scale: 0.96; }
+.btn.quiet { background: var(--paper-2); color: var(--ink); }
+@media (hover: hover) { .btn.quiet:hover { background: var(--rule); } }
+.btn.danger { background: var(--air-red); color: oklch(0.99 0 0); }
+@media (hover: hover) { .btn.danger:not(:disabled):hover { background: var(--air-red-press); } }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn.outline-danger { background: transparent; color: var(--air-red); border-color: var(--alert-rule); }
+.btn-row { display: grid; gap: 8px; }
+.field { display: grid; gap: 6px; margin: 4px 0 14px; font-size: 14px; color: var(--ink-2); }
+.field input {
+  font: inherit; font-size: 16px; min-height: 48px; padding: 0 14px; border-radius: 12px;
+  border: 1px solid var(--rule); background: var(--paper); color: var(--ink); letter-spacing: 0.08em;
+}
+.field input:focus-visible { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px oklch(0.55 0.15 262 / 0.2); }
+.toast {
+  position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 10;
+  translate: -50% 0; background: var(--ink); color: var(--paper); border-radius: 12px;
+  padding: 10px 16px; font-size: 14px; font-weight: 600; box-shadow: var(--shadow-float);
+  transition-property: opacity, translate; transition-duration: 200ms; transition-timing-function: var(--ease-out);
+}
+.toast[hidden] { display: block; opacity: 0; translate: -50% 8px; pointer-events: none; }
+
+/* ---------- Motion (gated) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .letter.enter { animation: letter-in 260ms var(--ease-out) both; }
+  @keyframes letter-in { from { opacity: 0; translate: 0 8px; } }
+  dialog.sheet[open] { animation: sheet-in 400ms var(--ease-out) both; }
+  @keyframes sheet-in { from { translate: 0 40%; opacity: 0.6; } }
+  @media (min-width: 640px) { dialog.sheet[open] { animation: modal-in 300ms var(--ease-out) both; } }
+  @keyframes modal-in { from { scale: 0.98; opacity: 0; } }
+  dialog.sheet[open]::backdrop { animation: fade-in 300ms ease-out both; }
+  @keyframes fade-in { from { opacity: 0; } }
+  .alert.enter { animation: alert-in 300ms var(--ease-out) both; }
+  @keyframes alert-in { from { opacity: 0; translate: 0 -6px; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter.enter { animation: fade-only 200ms ease-out both; }
+  @keyframes fade-only { from { opacity: 0; } }
+  .jump, .toast { transition-property: opacity; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <img class="mark" src="/icon.svg" alt="" width="34" height="34">
+    <div class="who">
+      <h1>Kawa World</h1>
+      <p><span class="status-dot" id="dot" aria-hidden="true"></span><span id="status">You and {{OTHER}}</span></p>
+    </div>
+    <button class="icon-btn" id="menu-btn" type="button" aria-label="Privacy and safety" aria-haspopup="dialog">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+    </button>
+  </div>
+  <div class="band" aria-hidden="true"></div>
+</header>
+
+<section class="alerts" id="alerts" aria-live="polite" aria-label="Security alerts"></section>
+
+<main class="scroll" id="scroll">
+  <div class="thread" id="thread" role="log" aria-live="polite" aria-label="Letters between you and {{OTHER}}">
+    <div class="skeleton" id="skeleton" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+  </div>
+  <button class="jump" id="jump" type="button" hidden>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+    <span id="jump-label">New letter</span>
+  </button>
+</main>
+
+<footer class="compose">
+  <form id="form" autocomplete="off">
+    <label class="sr-only" for="text">Write to {{OTHER}}</label>
+    <textarea id="text" rows="1" dir="auto" placeholder="Write to {{OTHER}}…" maxlength="50000" enterkeyhint="send"></textarea>
+    <button class="send" id="send" type="submit" aria-label="Send" disabled>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4 18-7z"/></svg>
+    </button>
+  </form>
+</footer>
+
+<dialog class="sheet" id="menu" aria-labelledby="menu-title">
+  <div class="grabber" aria-hidden="true"></div>
+  <div class="sheet-body">
+    <h2 id="menu-title">Privacy and safety</h2>
+    <ul>
+      <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><span>Only your link and {{OTHER}}'s open this mailbox. Treat your link like a password.</span></li>
+      <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg><span>Letters are stored scrambled and kept until the sender deletes them. Tap one of your own letters to delete it.</span></li>
+      <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 17.5A2 2 0 004.1 20.5h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span>Anyone trying a wrong key is refused, and you're both alerted. This isn't end-to-end encryption: the server's owner could read letters, so skip passwords.</span></li>
+    </ul>
+    <div class="btn-row">
+      <button class="btn outline-danger" id="panic-open" type="button">Wipe everything…</button>
+      <button class="btn quiet" id="menu-close" type="button">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="panic" aria-labelledby="panic-title">
+  <div class="grabber" aria-hidden="true"></div>
+  <form class="sheet-body" id="panic-form" method="dialog">
+    <h2 id="panic-title">Wipe everything?</h2>
+    <p>This permanently deletes every letter from you and {{OTHER}}, and alerts you both. It can't be undone.</p>
+    <label class="field">Type WIPE to confirm
+      <input id="panic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+    </label>
+    <div class="btn-row">
+      <button class="btn danger" id="panic-go" type="button" disabled>Wipe everything</button>
+      <button class="btn quiet" id="panic-cancel" type="button">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+
+<script nonce="{{NONCE}}">
+(() => {
+  const ME = {{ME_JSON}}, OTHER = {{OTHER_JSON}}, API = {{API_JSON}};
+  const $ = (id) => document.getElementById(id);
+  const thread = $("thread"), scroll = $("scroll"), text = $("text"), send = $("send");
+  const state = { msgs: new Map(), pending: [], oldest: null, hasOlder: false, loaded: false, seen: new Set(), failures: 0 };
+  const ALERTS_KEY = "kawa-alerts";
+
+  async function tool(name, args = {}) {
+    const r = await fetch(API, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-kawa-client": "app" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method: "tools/call", params: { name, arguments: args } }),
+      cache: "no-store", referrerPolicy: "no-referrer",
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    const out = j.result?.content?.[0]?.text ?? "";
+    if (j.error || j.result?.isError) throw new Error(out || "Something went wrong");
+    return out;
+  }
+
+  // ---------- rendering ----------
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function render(md) {
+    const blocks = [];
+    let s = esc(md).replace(/```(?:[\w-]+)?\n?([\s\S]*?)```/g, (_, code) => { blocks.push(code); return "\u0000" + (blocks.length - 1) + "\u0000"; });
+    s = s.replace(/`([^`\n]+)`/g, "<code>$1</code>")
+         .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+         .replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+    return s.replace(/\u0000(\d+)\u0000/g, (_, i) => "<pre><code>" + blocks[+i] + "</code></pre>");
+  }
+  const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+  const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const dayKey = (d) => d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
+  function dayLabel(d) {
+    const today = new Date(), y = new Date(); y.setDate(today.getDate() - 1);
+    if (dayKey(d) === dayKey(today)) return "Today";
+    if (dayKey(d) === dayKey(y)) return "Yesterday";
+    return dayFmt.format(d);
+  }
+
+  function letterEl(m, prev) {
+    const mine = m.sender === ME;
+    const el = document.createElement("article");
+    el.className = "letter" + (mine ? " mine" : "") + (m.status ? " " + m.status : "");
+    el.dataset.id = m.id;
+    const sameRun = prev && prev.sender === m.sender && dayKey(new Date(prev.sent_at)) === dayKey(new Date(m.sent_at))
+      && (new Date(m.sent_at) - new Date(prev.sent_at)) < 5 * 60000;
+    if (sameRun) el.classList.add("follow");
+    const d = new Date(m.sent_at);
+    el.innerHTML =
+      (!mine && !sameRun ? `<div class="from">${esc(m.sender)}</div>` : "") +
+      `<div class="paper"${mine && m.id > 0 ? ' tabindex="0" role="button" aria-label="Your letter, options"' : ""}>` +
+        `<div class="body" dir="auto">${render(m.text)}</div>` +
+        `<div class="meta">${m.via === "claude" ? '<span class="stamp">via Claude</span>' : m.via === "telegram" ? '<span class="stamp">via Telegram</span>' : ""}${m.kind === "to_claude" ? '<span class="stamp">for Claude</span>' : m.kind === "claude_answer" ? '<span class="stamp">Claude answered</span>' : ""}` +
+          `<svg class="postmark" viewBox="0 0 30 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M16 5.5c2.2-1.6 4.4 1.6 6.6 0s4.4 1.6 6.4 0M16 10.5c2.2-1.6 4.4 1.6 6.6 0s4.4 1.6 6.4 0"/></svg>` +
+          `<time datetime="${esc(m.sent_at)}">${m.status === "sending" ? "Sending" : m.status === "failed" ? "Not sent" : timeFmt.format(d)}</time></div>` +
+      `</div>` +
+      (m.status === "failed" ? `<div class="letter-actions"><button class="text-btn retry" type="button" data-retry="${m.id}">Try again</button><button class="text-btn" type="button" data-discard="${m.id}">Discard</button></div>` : "");
+    return el;
+  }
+
+  let firstPaint = true, lastSig = "";
+  function paint(force) {
+    const sig = [...state.msgs.values()].map((m) => m.id).join(",") + "|" + state.pending.map((p) => p.id + p.status).join(",") + "|" + state.hasOlder;
+    if (!force && sig === lastSig && !firstPaint) return;
+    lastSig = sig;
+    const atBottom = nearBottom();
+    const known = new Set([...thread.querySelectorAll(".letter")].map((n) => n.dataset.id));
+    const list = [...state.msgs.values()].sort((a, b) => a.id - b.id).concat(state.pending);
+    const frag = document.createDocumentFragment();
+    if (state.hasOlder) {
+      const b = document.createElement("button");
+      b.className = "text-btn earlier"; b.type = "button"; b.id = "earlier"; b.textContent = "Show earlier letters";
+      frag.append(b);
+    }
+    let prev = null, lastDay = null, newFromOther = 0;
+    for (const m of list) {
+      const k = dayKey(new Date(m.sent_at));
+      if (k !== lastDay) {
+        const h = document.createElement("h2");
+        h.className = "day"; h.textContent = dayLabel(new Date(m.sent_at));
+        frag.append(h); lastDay = k; prev = null;
+      }
+      const el = letterEl(m, prev);
+      const isNew = !known.has(String(m.id));
+      if (isNew && !firstPaint) el.classList.add("enter");
+      if (m.sender !== ME && m.id > 0 && !state.seen.has(m.id) && !firstPaint) { el.classList.add("unread"); if (isNew) newFromOther++; }
+      frag.append(el); prev = m;
+    }
+    thread.replaceChildren(frag);
+    if (!list.length) {
+      thread.innerHTML = `<div class="empty"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3z"/><path d="M3 8l9 6 9-6"/></svg><h2>No letters yet</h2><p>Write the first one to ${esc(OTHER)}. It stays here until you delete it.</p></div>`;
+    }
+    if (firstPaint) { scroll.scrollTop = scroll.scrollHeight; list.forEach((m) => state.seen.add(m.id)); firstPaint = false; }
+    else if (atBottom) scrollToBottom();
+    else if (newFromOther) showJump(newFromOther);
+    observeUnread();
+  }
+
+  // the unread edge stays until the letter has been on screen for a moment
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) {
+      const el = e.target, id = +el.dataset.id;
+      setTimeout(() => { state.seen.add(id); el.classList.remove("unread"); }, 1500);
+      io.unobserve(el);
+    }
+  }, { root: scroll, threshold: 0.6 });
+  function observeUnread() { thread.querySelectorAll(".letter.unread").forEach((el) => io.observe(el)); }
+
+  const nearBottom = () => scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 80;
+  function scrollToBottom(smooth) {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scroll.scrollTo({ top: scroll.scrollHeight, behavior: smooth && !reduce ? "smooth" : "auto" });
+    $("jump").hidden = true;
+  }
+  function showJump(n) { $("jump-label").textContent = n > 1 ? n + " new letters" : "New letter"; $("jump").hidden = false; }
+  $("jump").addEventListener("click", () => scrollToBottom(true));
+  scroll.addEventListener("scroll", () => { if (nearBottom()) $("jump").hidden = true; }, { passive: true });
+
+  // ---------- data ----------
+  function ingest(out) {
+    if (out === "No messages." || out === "No older messages.") return { messages: [] };
+    return JSON.parse(out);
+  }
+  async function refresh() {
+    try {
+      const data = ingest(await tool("read_messages", { limit: 50 }));
+      const ids = new Set(data.messages.map((m) => m.id));
+      // drop letters the newest page should contain but no longer does (deleted or wiped)
+      const floor = data.messages.length ? data.messages[0].id : Infinity;
+      for (const id of state.msgs.keys()) if (id >= floor && !ids.has(id)) state.msgs.delete(id);
+      if (!data.messages.length && !data.total_messages) state.msgs.clear();
+      for (const m of data.messages) state.msgs.set(m.id, m);
+      if (!state.loaded) { state.hasOlder = /before_id=/.test(data.note || ""); state.oldest = data.messages[0]?.id ?? null; }
+      if (data.security_alerts) addAlerts(data.security_alerts);
+      state.loaded = true; online(true);
+      $("skeleton")?.remove();
+      paint();
+    } catch (e) { online(false); }
+  }
+  async function loadEarlier() {
+    const btn = $("earlier"); if (btn) { btn.disabled = true; btn.textContent = "Loading…"; }
+    const oldest = Math.min(...state.msgs.keys());
+    try {
+      const data = ingest(await tool("read_messages", { limit: 50, before_id: oldest }));
+      const h = scroll.scrollHeight;
+      data.messages.forEach((m) => { state.msgs.set(m.id, m); state.seen.add(m.id); });
+      state.hasOlder = /before_id=/.test(data.note || "");
+      paint();
+      scroll.scrollTop += scroll.scrollHeight - h;
+    } catch { toast("Couldn't load earlier letters. Try again."); if (btn) { btn.disabled = false; btn.textContent = "Show earlier letters"; } }
+  }
+  thread.addEventListener("click", (e) => {
+    if (e.target.closest("#earlier")) return loadEarlier();
+    const retry = e.target.closest("[data-retry]"), discard = e.target.closest("[data-discard]");
+    if (retry) return resend(+retry.dataset.retry);
+    if (discard) { state.pending = state.pending.filter((p) => p.id !== +discard.dataset.discard); return paint(); }
+    const paper = e.target.closest(".letter.mine .paper[role=button]");
+    if (paper && !e.target.closest("a")) openLetterMenu(paper.closest(".letter"));
+  });
+  thread.addEventListener("keydown", (e) => {
+    const paper = e.target.closest?.(".paper[role=button]");
+    if (paper && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openLetterMenu(paper.closest(".letter")); }
+  });
+
+  function online(ok) {
+    state.failures = ok ? 0 : state.failures + 1;
+    const off = state.failures >= 2;
+    $("dot").dataset.state = off ? "offline" : "online";
+    $("status").textContent = off ? "Can't reach Kawa World. Retrying…" : "You and " + OTHER;
+  }
+
+  // ---------- deleting your own letter ----------
+  function openLetterMenu(el) {
+    document.querySelectorAll(".letter-actions.own").forEach((n) => n.remove());
+    const row = document.createElement("div");
+    row.className = "letter-actions own";
+    row.innerHTML = '<button class="text-btn danger" type="button">Delete</button><button class="text-btn" type="button">Cancel</button>';
+    const [del, cancel] = row.children;
+    let armed = false;
+    del.addEventListener("click", async () => {
+      if (!armed) { armed = true; del.textContent = "Tap again to delete"; setTimeout(() => { armed = false; del.textContent = "Delete"; }, 3000); return; }
+      del.disabled = true;
+      try { await tool("delete_message", { id: +el.dataset.id }); state.msgs.delete(+el.dataset.id); row.remove(); paint(); toast("Letter deleted"); }
+      catch { del.disabled = false; toast("Couldn't delete it. Try again."); }
+    });
+    cancel.addEventListener("click", () => row.remove());
+    el.append(row); del.focus();
+  }
+
+  // ---------- sending ----------
+  let tempId = 0;
+  const grow = () => { text.style.height = "auto"; text.style.height = Math.min(text.scrollHeight + 2, 168) + "px"; send.disabled = !text.value.trim(); };
+  text.addEventListener("input", grow);
+  const enterSends = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  text.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && enterSends) { e.preventDefault(); $("form").requestSubmit(); }
+  });
+  $("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const body = text.value.trim(); if (!body) return;
+    const m = { id: -(++tempId), sender: ME, text: body, sent_at: new Date().toISOString(), status: "sending" };
+    state.pending.push(m); text.value = ""; grow(); paint(); scrollToBottom(true); deliver(m);
+  });
+  async function deliver(m) {
+    try { await tool("send_message", { text: m.text }); state.pending = state.pending.filter((p) => p !== m); await refresh(); scrollToBottom(true); }
+    catch { m.status = "failed"; paint(); }
+  }
+  function resend(id) { const m = state.pending.find((p) => p.id === id); if (m) { m.status = "sending"; m.sent_at = new Date().toISOString(); paint(); deliver(m); } }
+
+  // ---------- security alerts ----------
+  function storedAlerts() { try { return JSON.parse(localStorage.getItem(ALERTS_KEY)) || []; } catch { return []; } }
+  function addAlerts(list) {
+    const all = storedAlerts();
+    for (const a of list) if (!all.some((x) => x.at === a.at)) all.push({ ...a, fresh: true });
+    localStorage.setItem(ALERTS_KEY, JSON.stringify(all.slice(-10)));
+    paintAlerts();
+  }
+  function paintAlerts() {
+    const all = storedAlerts(), box = $("alerts");
+    box.replaceChildren(...all.map((a) => {
+      const el = document.createElement("div");
+      el.className = "alert" + (a.fresh ? " enter" : ""); el.setAttribute("role", "alert");
+      const when = new Date(a.at);
+      const clean = a.alert.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "").replace(/^Kawa World:\s*/, "");
+      const [first, ...rest] = clean.split("\n");
+      const title = first.charAt(0).toUpperCase() + first.slice(1);
+      el.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 17.5A2 2 0 004.1 20.5h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>` +
+        `<strong>Security · ${esc(dayLabel(when))}, ${esc(timeFmt.format(when))}</strong>` +
+        `<div class="alert-title" dir="auto">${esc(title)}</div>` +
+        (rest.length ? `<details><summary>Details</summary><p class="alert-text" dir="auto">${esc(rest.join("\n"))}</p></details>` : "") +
+        `<div class="alert-actions"><button class="text-btn" type="button" data-dismiss="${esc(a.at)}">Dismiss</button><button class="text-btn danger" type="button" data-wipe>Wipe everything…</button></div>`;
+      return el;
+    }));
+    const cleared = all.map((a) => ({ ...a, fresh: false }));
+    localStorage.setItem(ALERTS_KEY, JSON.stringify(cleared));
+  }
+  $("alerts").addEventListener("click", (e) => {
+    const d = e.target.closest("[data-dismiss]");
+    if (d) { localStorage.setItem(ALERTS_KEY, JSON.stringify(storedAlerts().filter((a) => a.at !== d.dataset.dismiss))); paintAlerts(); }
+    if (e.target.closest("[data-wipe]")) openPanic();
+  });
+
+  // ---------- sheets ----------
+  const menu = $("menu"), panic = $("panic"), pin = $("panic-input"), pgo = $("panic-go");
+  $("menu-btn").addEventListener("click", () => menu.showModal());
+  $("menu-close").addEventListener("click", () => menu.close());
+  $("panic-open").addEventListener("click", () => { menu.close(); openPanic(); });
+  function openPanic() { pin.value = ""; pgo.disabled = true; pgo.textContent = "Wipe everything"; panic.showModal(); pin.focus(); }
+  pin.addEventListener("input", () => { pgo.disabled = pin.value.trim().toUpperCase() !== "WIPE"; });
+  $("panic-cancel").addEventListener("click", () => panic.close());
+  pgo.addEventListener("click", async () => {
+    pgo.disabled = true; pgo.textContent = "Wiping…";
+    try { await tool("wipe_everything", { confirm: "WIPE" }); state.msgs.clear(); state.pending = []; panic.close(); paint(); toast("Everything is wiped. You were both alerted."); refresh(); }
+    catch { pgo.disabled = false; pgo.textContent = "Wipe everything"; toast("Couldn't wipe. Check your connection and try again."); }
+  });
+  for (const dlg of [menu, panic]) dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+
+  let toastTimer;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2800); }
+
+  // ---------- polling ----------
+  let timer;
+  function loop() { clearTimeout(timer); if (document.visibilityState === "visible") timer = setTimeout(async () => { await refresh(); loop(); }, 4000); }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { refresh(); loop(); } else clearTimeout(timer); });
+  addEventListener("online", refresh);
+  paintAlerts();
+  refresh().then(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+// Copy this file to wrangler.jsonc and change the names. wrangler.jsonc is git-ignored,
+// so your real settings never end up in the repo. Secrets (keys, tokens) are set with
+// `npx wrangler secret put`, never written here. See README.md.
+{
+  "name": "kawa-world",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  "observability": { "enabled": false },
+  "vars": {
+    "APP_NAME": "Kawa World",   // what people see: rename it to anything you like
+    "NAME_A": "Alex",           // the owner (person A)
+    "NAME_B": "Sam",            // the friend (person B)
+    "TG_BRIDGE": ""             // "A", "B" or "A,B": whose Telegram bot is already read by their own bridge
+  },
+  "durable_objects": { "bindings": [{ "name": "MAILBOX", "class_name": "Mailbox" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Mailbox"] }]
+}
